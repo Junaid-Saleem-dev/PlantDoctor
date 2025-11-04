@@ -1,64 +1,62 @@
-import Image from "next/image";
+import { Navbar } from "@/components/navbar";
+import { Droplets, SunMedium, Waves, Leaf } from "lucide-react";
+import { mockPlants } from "@/lib/mock";
+import { HealthAreaChart } from "@/components/charts/HealthAreaChart";
+import { HydrationSpline } from "@/components/charts/HydrationSpline";
+import { SunlightArea } from "@/components/charts/SunlightArea";
+import { WateringTimeline } from "@/components/charts/WateringTimeline";
+import { MetricCard } from "@/components/dashboard/MetricCard";
+import { HealthSplitCard } from "@/components/dashboard/HealthSplitCard";
+import { AnimatedGradientBackground } from "@/components/ambient/AnimatedGradientBackground";
+import { PlantsCarousel } from "@/components/dashboard/PlantsCarousel";
 
 export default function Home() {
+  const plants = mockPlants;
+  const healthAvg = Math.round(plants.reduce((a, p) => a + p.healthScore, 0) / plants.length);
+  const hydrationAvg = Math.round(plants.reduce((a, p) => a + p.hydration, 0) / plants.length);
+  const sunlightAvg = Math.round(plants.reduce((a, p) => a + p.sunlight, 0) / plants.length);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="pb-28">
+      <Navbar />
+      <main className="mx-auto mt-6 w-full max-w-6xl px-4 md:px-6">
+        <AnimatedGradientBackground />
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <div className="col-span-2 md:col-span-2">
+            <HealthSplitCard value={healthAvg} history={plants[0].healthHistory ?? []} lastScan="2d ago" />
+          </div>
+          <MetricCard title="Hydration" value={`${hydrationAvg}%`} icon={<Droplets className="h-4 w-4" />} accentClass="bg-(--pd-aqua)" />
+          <MetricCard title="Sunlight" value={`${sunlightAvg}%`} icon={<SunMedium className="h-4 w-4" />} accentClass="bg-(--pd-gold)" />
+          <MetricCard title="Watering" value={"Every 7d"} icon={<Waves className="h-4 w-4" />} accentClass="bg-(--pd-purple)" />
+          <MetricCard title="Plants" value={plants.length} icon={<Leaf className="h-4 w-4" />} accentClass="bg-white/60" />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+        {/* Primary actions available in navbar/bottom nav; keep dashboard focused on insights. */}
+
+        <section className="mt-8">
+          <h2 className="mb-3 ios-title ios-muted">Trends</h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="glass dark:glass-dark p-4">
+              <div className="mb-2 text-xs text-muted-foreground">Health Score (30d)</div>
+              <HealthAreaChart data={plants[0].healthHistory ?? []} />
+            </div>
+            <div className="glass dark:glass-dark p-4">
+              <div className="mb-2 text-xs text-muted-foreground">Hydration (7d)</div>
+              <HydrationSpline data={plants[0].hydrationHistory ?? []} />
+            </div>
+            <div className="glass dark:glass-dark p-4">
+              <div className="mb-2 text-xs text-muted-foreground">Sunlight (weekly avg)</div>
+              <SunlightArea data={[{label:"Mon",value:5},{label:"Tue",value:6},{label:"Wed",value:4},{label:"Thu",value:7},{label:"Fri",value:6},{label:"Sat",value:8},{label:"Sun",value:5}]} />
+            </div>
+          </div>
+        </section>
+
+        <h2 className="mt-8 mb-3 ios-title ios-muted">My Plants</h2>
+        {plants.length === 0 ? (
+          <div className="glass dark:glass-dark p-10 text-center text-sm text-muted-foreground">No plants yet. Use Scan or Add Plant to get started.</div>
+        ) : (
+          <PlantsCarousel plants={plants} />
+        )}
       </main>
     </div>
   );

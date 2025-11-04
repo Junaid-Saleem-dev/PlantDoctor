@@ -1,0 +1,15 @@
+<svg width="1200" height="900" viewBox="0 0 1200 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="900" fill="#D7F6EE"/>
+  <g filter="url(#blur)">
+    <ellipse cx="360" cy="500" rx="240" ry="200" fill="#80CBC4"/>
+    <ellipse cx="780" cy="380" rx="280" ry="220" fill="#4DB6AC"/>
+  </g>
+  <path d="M540 300c-40 120-20 180 60 240 80 60 160 60 240 20-120 20-180-20-220-80-40-60-60-120-80-180Z" fill="#2E7D32" fill-opacity=".5"/>
+  <defs>
+    <filter id="blur" x="-50" y="-50" width="1300" height="1000" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="60"/>
+    </filter>
+  </defs>
+</svg>
+
+
